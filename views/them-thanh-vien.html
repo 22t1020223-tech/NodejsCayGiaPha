@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm thành viên - Gia Phả Đại Việt</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- Font chữ cho tiêu đề "Thêm thành viên" -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+</head>
+<body class="giapha-page">
+    <header class="banner">
+        <img src="/images/banner.png" alt="Banner Gia Phả Đại Việt">
+    </header>
+
+    <main class="tree-page-container">
+        <!-- Lớp phủ nền mờ -->
+        <div class="background-overlay"></div>
+
+        <!-- Nội dung Form -->
+        <div class="form-container">
+            <h2>Thêm thành viên</h2>
+            
+            <form action="/them" method="POST">
+                
+                <div class="avatar-placeholder">
+                    <span>+</span>
+                    <!-- Có thể thêm <input type="file"> ở đây sau -->
+                </div>
+
+                <div class="form-group">
+                    <label for="hoTen">Họ tên</label>
+                    <input type="text" id="hoTen" name="hoTen" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Ngày sinh</label>
+                    <div class="date-group">
+                        <input type="text" name="ngay" placeholder="Ngày" class="date-input">
+                        <input type="text" name="thang" placeholder="Tháng" class="date-input">
+                        <input type="text" name="nam" placeholder="Năm" class="date-input">
+                    </div>
+                </div>
+
+                <!-- Trong ảnh của bạn có 2 "Ngày sinh", tôi tạm đổi thành "Nơi sinh" -->
+                <div class="form-group">
+                    <label for="noiSinh">Nơi sinh</label>
+                    <input type="text" id="noiSinh" name="noiSinh">
+                </div>
+
+                <div class="form-group">
+                    <label>Giới tính</label>
+                    <div class="radio-group">
+                        <input type="radio" id="nam" name="gioiTinh" value="Nam" checked>
+                        <label for="nam">Nam</label>
+                        <input type="radio" id="nu" name="gioiTinh" value="Nữ">
+                        <label for="nu">Nữ</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="diaChi">Địa chỉ</label>
+                    <input type="text" id="diaChi" name="diaChi">
+                </div>
+                
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="daMat" name="daMat">
+                    <label for="daMat">Đã mất</label>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-save">Lưu</button>
+                    <!-- Nút Hủy sẽ đưa bạn về trang chủ -->
+                    <a href="/" class="btn btn-cancel">Hủy</a>
+                </div>
+
+            </form>
+        </div>
+    </main>
+</body>
+</html>

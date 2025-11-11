@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gia Phả (Đầy Đủ Thông Tin)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    
+    <style>
+        /* --- Cài đặt chung --- */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fdfaf5;
+            margin: 0; padding: 0;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header.banner {
+            width: 100%; text-align: center; background: #fff;
+            padding: 10px 0; border-bottom: 2px solid #ddd;
+        }
+
+        /* --- Khu vực Cây Gia Phả --- */
+        .tree-container-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            padding: 30px 0;
+            margin-top: 20px;
+        }
+        h2.tree-title {
+            text-align: center; font-size: 24px; font-weight: bold;
+            color: #5d4037; margin-bottom: 30px;
+        }
+
+        /* === Cấu trúc cây === */
+        .tree { display: flex; justify-content: center; }
+        .tree ul, .tree li {
+            list-style-type: none; margin: 0; padding: 0; position: relative;
+        }
+        .tree ul { display: flex; padding-top: 50px; }
+        .tree li {
+            display: flex; flex-direction: column;
+            align-items: center; padding: 0 10px;
+        }
+
+        /* === Nội dung 1 nút (node) === */
+        .node-content {
+            position: relative;
+            padding-top: 20px;
+            padding-bottom: 20px;
+        }
+        
+        /* === Ô thành viên (Đã cập nhật) === */
+        .member {
+            background-color: #ffffff; border: 1px solid #ddd;
+            border-radius: 12px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            padding: 10px;
+            width: 150px; /* Tăng chiều rộng 1 chút */
+            text-align: center;
+            display: flex; flex-direction: column; align-items: center;
+            position: relative;
+        }
+        .member img {
+            width: 80px; height: 80px; border-radius: 8px;
+            object-fit: cover; margin-bottom: 8px; background-color: #eee;
+        }
+        /* Style cho tên, giới tính, ngày sinh (MỚI) */
+        .member-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .member-gender, .member-dob {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+        .member-gender i, .member-dob i {
+            margin-right: 4px;
+            width: 12px;
+            text-align: center;
+        }
+        /* Màu theo giới tính */
+        .member-gender.male i { color: #007bff; }
+        .member-gender.female i { color: #e83e8c; }
+
+
+        /* === Ô Cặp đôi === */
+        .couple {
+            display: flex;
+            position: relative;
+            align-items: center;
+        }
+        .couple .member {
+             margin: 0 20px; /* Tăng khoảng cách */
+        }
+        .couple::before {
+            content: ''; position: absolute; left: 50%; top: 50%;
+            width: 30px; /* Tăng chiều dài đường nối */
+            border-top: 2px solid #c0c0c0;
+            transform: translate(-50%, -50%);
+        }
+
+        /* === Các nút bấm === */
+        .node-btn {
+            position: absolute; width: 28px; height: 28px;
+            color: white; border: 2px solid white; border-radius: 50%;
+            font-size: 16px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center;
+            line-height: 24px; transition: all 0.2s; z-index: 5;
+        }
+        .node-btn:hover { transform: scale(1.15); }
+        .add-child-btn {
+            background-color: #007bff; bottom: -5px;
+            left: 50%; transform: translateX(-50%);
+        }
+        .delete-node-btn {
+            background-color: #dc3545; top: -5px;
+            left: 50%; transform: translateX(-50%); font-size: 14px;
+        }
+        .add-partner-btn {
+            position: absolute; top: -10px; right: -10px;
+            width: 28px; height: 28px; background-color: #e83e8c;
+            color: white; border: 2px solid white; border-radius: 50%;
+            font-size: 12px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .add-partner-btn:hover { transform: scale(1.15); }
+
+
+        /* === Đường nối === */
+        .tree ul::before {
+            content: ''; position: absolute; top: 0; left: 50%;
+            /* 150px (width) + 2*10px (li padding) = 170 */
+            width: calc(100% - 170px); height: 2px;
+            background-color: #c0c0c0; transform: translateX(-50%);
+        }
+        .tree li::before {
+            content: ''; position: absolute; top: -25px; left: 50%;
+            width: 2px; height: 25px; background-color: #c0c0c0;
+            transform: translateX(-50%);
+        }
+        .tree .node-content::after {
+            content: ''; position: absolute; bottom: -25px; left: 50%;
+            width: 2px; height: 25px; background-color: #c0c0c0;
+            transform: translateX(-50%);
+        }
+        .tree > ul > li::before { display: none; }
+        .tree ul li:only-child::before { display: none; }
+        .node-content.no-children::after { display: none; }
+
+
+        /* === Popup/Modal === */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000;
+            visibility: hidden; opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .modal-overlay.show { visibility: visible; opacity: 1; }
+        .modal-content {
+            background: white; padding: 25px; border-radius: 8px;
+            width: 90%; max-width: 400px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.show .modal-content { transform: scale(1); }
+        .modal-content h3 { margin-top: 0; text-align: center; }
+        .modal-form {
+            display: flex; flex-direction: column; gap: 15px;
+        }
+        /* MỚI: Thêm style cho input[type=date] và select */
+        .modal-form input,
+        .modal-form select {
+            padding: 10px; border: 1px solid #ccc;
+            border-radius: 6px; font-size: 14px;
+            font-family: Arial, sans-serif; /* Đảm bảo font nhất quán */
+        }
+        .modal-form button {
+            padding: 12px; background-color: #007bff;
+            color: white; border: none; border-radius: 6px;
+            font-size: 16px; cursor: pointer;
+        }
+        .modal-close-btn {
+            background-color: #6c757d;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="banner">
+        <img src="https://i.imgur.com/gL9XfG9.png" alt="Banner Gia Phả" height="60">
+    </header>
+
+    <div class="tree-container-wrapper">
+        <h2 class="tree-title">Cây gia phả</h2>
+        <div id="tree-root" class="tree">
+            </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="add-child-modal">
+    <div class="modal-content">
+        <h3 id="child-modal-title">Thêm con cho...</h3>
+        <form id="add-child-form" class="modal-form">
+            <input type="text" id="child-name" placeholder="Họ và tên con" required>
+            <input type="url" id="child-image" placeholder="Link ảnh (https://...)" required>
+            <select id="child-gender" required>
+                <option value="" disabled selected>-- Chọn giới tính --</option>
+                <option value="male">Nam</option>
+                <option value="female">Nữ</option>
+            </select>
+            <label for="child-dob" style="font-size: 12px; color: #555; margin-bottom: -10px;">Ngày sinh:</label>
+            <input type="date" id="child-dob">
+            
+            <input type="hidden" id="parent-id">
+            <button type="submit"><i class="fas fa-plus"></i> Thêm con</button>
+            <button type="button" class="modal-close-btn"><i class="fas fa-times"></i> Hủy</button>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="add-partner-modal">
+    <div class="modal-content">
+        <h3 id="partner-modal-title">Thêm thông tin...</h3>
+        <form id="add-partner-form" class="modal-form">
+            <input type="text" id="partner-name" placeholder="Họ và tên" required>
+            <input type="url" id="partner-image" placeholder="Link ảnh (https://...)" required>
+            <select id="partner-gender" required>
+                <option value="" disabled selected>-- Chọn giới tính --</option>
+                <option value="male">Nam</option>
+                <option value="female">Nữ</option>
+            </select>
+            <label for="partner-dob" style="font-size: 12px; color: #555; margin-bottom: -10px;">Ngày sinh:</label>
+            <input type="date" id="partner-dob">
+            
+            <input type="hidden" id="person-id">
+            <button type="submit"><i class="fas fa-save"></i> Lưu</button>
+            <button type="button" class="modal-close-btn"><i class="fas fa-times"></i> Hủy</button>
+        </form>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const treeRoot = document.getElementById('tree-root');
+    const childModal = document.getElementById('add-child-modal');
+    const partnerModal = document.getElementById('add-partner-modal');
+    
+    const childForm = document.getElementById('add-child-form');
+    const partnerForm = document.getElementById('add-partner-form');
+
+    const STORAGE_KEY = 'familyTreeData_v3'; // Đổi key
+
+    // --- CẤU TRÚC DỮ LIỆU MẪU (Đã cập nhật) ---
+    const demoData = [
+        {
+            id: '1',
+            type: 'couple',
+            member1: { name: 'Lê Đức Anh', image: 'https://i.imgur.com/L7sS02z.png', gender: 'male', dob: '1950-05-19' },
+            member2: { name: 'Hoàng Ánh Trang', image: 'https://i.imgur.com/fQ3fQoX.png', gender: 'female', dob: '1952-10-20' },
+            children: [
+                { 
+                    id: '1.1', 
+                    type: 'person',
+                    name: 'Lê Hoàng Ánh', 
+                    image: 'https://i.imgur.com/Tq9d8vD.png', 
+                    gender: 'female',
+                    dob: '1980-01-01',
+                    children: [] 
+                },
+                { 
+                    id: '1.2', 
+                    type: 'person', 
+                    name: 'Lê Minh Lân', 
+                    image: 'https://i.imgur.com/R3x3qjH.png',
+                    gender: 'male',
+                    dob: '1982-02-02',
+                    children: [] 
+                }
+            ]
+        }
+    ];
+
+    // --- Lấy/Lưu Dữ Liệu ---
+    function getTreeData() {
+        const data = localStorage.getItem(STORAGE_KEY);
+        if (!data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(demoData));
+            return demoData;
+        }
+        return JSON.parse(data);
+    }
+    function saveTreeData(data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        renderTree();
+    }
+
+    // --- HÀM VẼ CÂY (ĐỆ QUY) ---
+    function renderTree() {
+        const data = getTreeData();
+        treeRoot.innerHTML = '';
+        
+        const treeUl = document.createElement('ul');
+        treeRoot.appendChild(treeUl);
+
+        if (data.length === 0) {
+            const addRootLi = document.createElement('li');
+            addRootLi.innerHTML = `
+                <div class="member" style="border: 2px dashed #007bff; cursor: pointer;" id="add-root-btn">
+                    <i class="fas fa-plus" style="font-size: 30px; color: #007bff; margin-bottom: 10px;"></i>
+                    <span>Thêm Tổ Tiên</span>
+                </div>
+            `;
+            treeUl.appendChild(addRootLi);
+            
+            document.getElementById('add-root-btn').addEventListener('click', () => {
+                openModal(partnerModal, 'root', 'Thêm Tổ Tiên');
+            });
+            return;
+        }
+
+        data.forEach(node => {
+            const li = createNodeElement(node);
+            treeUl.appendChild(li);
+        });
+        
+        attachEventListeners();
+    }
+
+    // --- HÀM TẠO HTML CHO 1 THÀNH VIÊN (MỚI) ---
+    // Tách ra để dùng lại cho person và couple
+    function createMemberHTML(member) {
+        const genderText = member.gender === 'male' ? 'Nam' : 'Nữ';
+        const genderIcon = member.gender === 'male' ? 'fa-mars' : 'fa-venus';
+        // Định dạng lại ngày sinh từ YYYY-MM-DD sang DD/MM/YYYY
+        let dobText = 'Chưa rõ';
+        if (member.dob) {
+            const parts = member.dob.split('-');
+            dobText = `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        return `
+            <img src="${member.image}" alt="${member.name}" onerror="this.src='https://via.placeholder.com/80?text=Ảnh+lỗi'">
+            <span class="member-name">${member.name}</span>
+            <span class="member-gender ${member.gender}">
+                <i class="fas ${genderIcon}"></i> ${genderText}
+            </span>
+            <span class="member-dob">
+                <i class="fas fa-birthday-cake"></i> ${dobText}
+            </span>
+        `;
+    }
+
+    // --- HÀM TẠO NODE (<li>) ---
+    function createNodeElement(node) {
+        const li = document.createElement('li');
+        
+        const nodeContent = document.createElement('div');
+        nodeContent.className = 'node-content';
+        if (node.children.length === 0) {
+            nodeContent.classList.add('no-children');
+        }
+
+        let nodeHTML = '';
+        
+        if (node.type === 'person') {
+            const memberInfo = { name: node.name, image: node.image, gender: node.gender, dob: node.dob };
+            nodeHTML = `
+                <div class="member">
+                    ${createMemberHTML(memberInfo)}
+                    <button class="add-partner-btn" data-id="${node.id}" data-name="${node.name}">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                </div>
+            `;
+        } else { // type === 'couple'
+            nodeHTML = `
+                <div class="couple">
+                    <div class="member">
+                        ${createMemberHTML(node.member1)}
+                    </div>
+                    <div class="member">
+                        ${createMemberHTML(node.member2)}
+                    </div>
+                </div>
+            `;
+        }
+        
+        nodeHTML += `
+            <button class="node-btn add-child-btn" data-id="${node.id}" data-name="${(node.type === 'person' ? node.name : node.member1.name)}">
+                <i class="fas fa-plus"></i>
+            </button>
+            <button class="node-btn delete-node-btn" data-id="${node.id}" data-name="${(node.type === 'person' ? node.name : node.member1.name)}">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        
+        nodeContent.innerHTML = nodeHTML;
+        li.appendChild(nodeContent);
+
+        // Đệ quy vẽ các con
+        if (node.children && node.children.length > 0) {
+            const childrenUl = document.createElement('ul');
+            node.children.forEach(childNode => {
+                const childLi = createNodeElement(childNode);
+                childrenUl.appendChild(childLi);
+            });
+            li.appendChild(childrenUl);
+        }
+        
+        return li;
+    }
+    
+    // --- GẮN CÁC TRÌNH NGHE SỰ KIỆN ---
+    function attachEventListeners() {
+        // Nút Thêm Con (+)
+        document.querySelectorAll('.add-child-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const parentId = btn.dataset.id;
+                const parentName = btn.dataset.name;
+                openModal(childModal, parentId, `Thêm con cho ${parentName}`);
+            });
+        });
+
+        // Nút Xóa (X)
+        document.querySelectorAll('.delete-node-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const nodeId = btn.dataset.id;
+                const nodeName = btn.dataset.name;
+                if (confirm(`Bạn có chắc muốn xóa "${nodeName}" và toàn bộ con cháu của họ không?`)) {
+                    deleteNode(nodeId);
+                }
+            });
+        });
+
+        // Nút Thêm Vợ/Chồng (♡)
+        document.querySelectorAll('.add-partner-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const personId = btn.dataset.id;
+                const personName = btn.dataset.name;
+                openModal(partnerModal, personId, `Thêm vợ/chồng cho ${personName}`);
+            });
+        });
+        
+        // Nút Đóng Modal
+        document.querySelectorAll('.modal-close-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const modal = e.target.closest('.modal-overlay');
+                closeModal(modal);
+            });
+        });
+        
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeModal(overlay);
+                }
+            });
+        });
+    }
+    
+    // --- Mở/Đóng Modal (Chung) ---
+    function openModal(modalElement, id, title) {
+        if (modalElement === childModal) {
+            modalElement.querySelector('#parent-id').value = id;
+            modalElement.querySelector('#child-modal-title').textContent = title;
+        } else if (modalElement === partnerModal) {
+            modalElement.querySelector('#person-id').value = id;
+            // Đổi tiêu đề cho nút "Thêm Tổ Tiên"
+            const partnerTitle = (id === 'root') ? "Thêm Tổ Tiên" : `Thêm vợ/chồng cho ${title.split(' ').pop()}`;
+            modalElement.querySelector('#partner-modal-title').textContent = partnerTitle;
+            const buttonText = (id === 'root') ? "Thêm Tổ Tiên" : "Thêm Vợ/Chồng";
+            modalElement.querySelector('button[type="submit"]').innerHTML = `<i class="fas fa-save"></i> ${buttonText}`;
+        }
+        modalElement.classList.add('show');
+    }
+    function closeModal(modalElement) {
+        modalElement.classList.remove('show');
+        modalElement.querySelector('form').reset();
+    }
+
+    // --- Xử lý Form Thêm Con (Đã cập nhật) ---
+    childForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const parentId = childForm.querySelector('#parent-id').value;
+        const newChild = {
+            id: new Date().getTime().toString(),
+            type: 'person',
+            name: childForm.querySelector('#child-name').value,
+            image: childForm.querySelector('#child-image').value,
+            gender: childForm.querySelector('#child-gender').value,
+            dob: childForm.querySelector('#child-dob').value,
+            children: []
+        };
+
+        const data = getTreeData();
+        const parent = findNodeById(data, parentId);
+        if (parent) {
+            parent.children.push(newChild);
+            saveTreeData(data);
+            closeModal(childModal);
+        }
+    });
+    
+    // --- Xử lý Form Thêm Vợ/Chồng (Đã cập nhật) ---
+    partnerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const personId = partnerForm.querySelector('#person-id').value;
+        const partnerName = partnerForm.querySelector('#partner-name').value;
+        const partnerImage = partnerForm.querySelector('#partner-image').value;
+        const partnerGender = partnerForm.querySelector('#partner-gender').value;
+        const partnerDob = partnerForm.querySelector('#partner-dob').value;
+
+        const data = getTreeData();
+
+        if (personId === 'root') {
+            // Thêm Tổ Tiên (là 1 người 'person')
+            const newRoot = {
+                id: new Date().getTime().toString(),
+                type: 'person',
+                name: partnerName,
+                image: partnerImage,
+                gender: partnerGender,
+                dob: partnerDob,
+                children: []
+            };
+            data.push(newRoot);
+        } else {
+            // Chuyển 'person' thành 'couple'
+            const personNode = findNodeById(data, personId);
+            if (personNode && personNode.type === 'person') {
+                // Biến đổi node
+                personNode.type = 'couple';
+                // Lưu thông tin người gốc vào member1
+                personNode.member1 = { 
+                    name: personNode.name, 
+                    image: personNode.image,
+                    gender: personNode.gender,
+                    dob: personNode.dob
+                };
+                // Lưu thông tin người mới vào member2
+                personNode.member2 = { 
+                    name: partnerName, 
+                    image: partnerImage,
+                    gender: partnerGender,
+                    dob: partnerDob
+                };
+                // Xóa thuộc tính cũ
+                delete personNode.name;
+                delete personNode.image;
+                delete personNode.gender;
+                delete personNode.dob;
+            }
+        }
+        
+        saveTreeData(data);
+        closeModal(partnerModal);
+    });
+    
+    // --- HÀM XÓA NODE ---
+    function deleteNode(nodeId) {
+        let data = getTreeData();
+        data = removeNodeById(data, nodeId);
+        saveTreeData(data);
+    }
+
+    // --- HÀM HỖ TRỢ (Đệ quy) ---
+    function findNodeById(treeArray, id) {
+        for (const node of treeArray) {
+            if (node.id === id) return node;
+            if (node.children) {
+                const found = findNodeById(node.children, id);
+                if (found) return found;
+            }
+        }
+        return null;
+    }
+    
+    function removeNodeById(treeArray, id) {
+        return treeArray.filter(node => {
+            if (node.id === id) {
+                return false;
+            }
+            if (node.children) {
+                node.children = removeNodeById(node.children, id);
+            }
+            return true;
+        });
+    }
+
+    // --- KHỞI CHẠY LẦN ĐẦU ---
+    renderTree();
+});
+</script>
+
+</body>
+</html>
